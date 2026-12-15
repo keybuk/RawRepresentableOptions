@@ -26,11 +26,11 @@ extension RawRepresentableOptionsMacro: MemberMacro {
             return []
         }
 
-        // Find the first enum member.
+        // Find the Options enum member.
         guard let enumDecl = declaration.memberBlock
             .members
             .compactMap({ $0.decl.as(EnumDeclSyntax.self) })
-            .first
+            .first(where: { $0.name.text == "Options" })
         else {
             context.diagnose(Diagnostic(node: node, message: RawRepresentableOptionsDiagnostic.requiresMemberEnum))
             return []
@@ -39,7 +39,7 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         // Extract RawValue type.
         guard let rawValueType = enumDecl.inheritanceClause?.inheritedTypes.first?.type else {
             context.diagnose(Diagnostic(
-                node: node,
+                node: enumDecl.name,
                 message: RawRepresentableOptionsDiagnostic.requiresEnumRawValueType,
             ))
             return []
