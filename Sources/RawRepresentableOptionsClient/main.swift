@@ -19,6 +19,15 @@ public struct Test: Sendable, CaseIterable {
     }
 }
 
+public extension Test {
+    @RawRepresentableOptions
+    struct Home: Sendable {
+        private enum Options: String {
+            case bagEnd
+        }
+    }
+}
+
 var frodo = Test.frodo
 var bilbo = Test.bilbo
 var `pippin` = Test.`pippin`
@@ -37,3 +46,5 @@ let gandalf = Test(rawValue: "gandalf")
 for fellow in [frodo, bilbo, `pippin`, merry, gandalf] {
     print("\(String(reflecting: fellow.rawValue)) = \(String(reflecting: fellow))")
 }
+
+print("\(String(reflecting: Test.Home.bagEnd.rawValue)) = \(String(reflecting: Test.Home.bagEnd))")

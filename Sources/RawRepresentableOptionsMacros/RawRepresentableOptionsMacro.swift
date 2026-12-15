@@ -45,18 +45,15 @@ extension RawRepresentableOptionsMacro: MemberMacro {
             return []
         }
 
-        // Extract greater-than-internal access modifier.
-        let access = declaration.modifiers
-            .first {
-                switch $0.name.tokenKind {
-                case .keyword(.open): true
-                case .keyword(.public): true
-                case .keyword(.package): true
-                default: false
-                }
-            }
+        // Extract the access modifier, inheriting that of an enclosing extension when not explicit.
+        let access = declaration.modifiers.first(where: \.isAccessLevel)
+            ?? context.lexicalContext.first?.as(ExtensionDeclSyntax.self)?.modifiers.first(where: \.isAccessLevel)
 
-        let accessModifiers = [access].compactMap(\.self)
+        // Only greater-than-internal access has to be repeated on the synthesized members.
+        let accessModifiers = [access]
+            .compactMap(\.self)
+            .filter(\.isGreaterThanInternal)
+            .map(\.trimmed)
 
         // Extract all the enum elements.
         let enumCaseDecls = enumDecl.memberBlock
@@ -193,6 +190,25 @@ extension RawRepresentableOptionsMacro: ExtensionMacro {
         return [
             rawRepresentableExtensionDecl,
         ]
+    }
+}
+
+private extension DeclModifierSyntax {
+    /// Whether the modifier is an access level.
+    var isAccessLevel: Bool {
+        switch name.tokenKind {
+        case .keyword(.open), .keyword(.public), .keyword(.package): true
+        case .keyword(.internal), .keyword(.fileprivate), .keyword(.private): true
+        default: false
+        }
+    }
+
+    /// Whether the modifier is an access level greater than the default.
+    var isGreaterThanInternal: Bool {
+        switch name.tokenKind {
+        case .keyword(.open), .keyword(.public), .keyword(.package): true
+        default: false
+        }
     }
 }
 
