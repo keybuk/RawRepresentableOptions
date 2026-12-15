@@ -4,6 +4,14 @@
 import CompilerPluginSupport
 import PackageDescription
 
+// Supported versions of swift-syntax, narrowed to one major version by `SWIFT_SYNTAX_VERSION` for testing.
+let swiftSyntaxMajor = Context.environment["SWIFT_SYNTAX_VERSION"].flatMap { Int($0) }
+let swiftSyntaxVersion: Range<Version> = if let swiftSyntaxMajor {
+    Version(swiftSyntaxMajor, 0, 0)..<Version(swiftSyntaxMajor + 1, 0, 0)
+} else {
+    "600.0.0"..<"605.0.0"
+}
+
 let package = Package(
     name: "RawRepresentableOptions",
     platforms: [.macOS(.v10_15), .iOS(.v13), .tvOS(.v13), .watchOS(.v6), .macCatalyst(.v13)],
@@ -18,7 +26,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "600.0.0"),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", swiftSyntaxVersion),
     ],
     targets: [
         // Macro implementation that performs the source transformation of a macro.

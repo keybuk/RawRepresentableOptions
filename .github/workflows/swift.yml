@@ -13,8 +13,13 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [macos-latest, xcode-27]
+        swift-syntax: ["600", "601", "602", "603", "604"]
+
+    env:
+      SWIFT_SYNTAX_VERSION: ${{ matrix.swift-syntax }}
 
     steps:
       - uses: actions/checkout@v5
