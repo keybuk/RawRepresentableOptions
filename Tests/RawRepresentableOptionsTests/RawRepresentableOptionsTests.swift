@@ -5,10 +5,8 @@
 //  Created by Scott James Remnant on 10/7/26.
 //
 
-import SwiftSyntax
-import SwiftSyntaxBuilder
-import SwiftSyntaxMacros
-import SwiftSyntaxMacrosTestSupport
+import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
 // Macro implementations build for the host, so the corresponding module is not available when cross-compiling.
@@ -16,9 +14,46 @@ import Testing
 #if canImport(RawRepresentableOptionsMacros)
 import RawRepresentableOptionsMacros
 
-@MainActor let testMacros: [String: Macro.Type] = [
-    "RawRepresentableOptions": RawRepresentableOptionsMacro.self,
+@MainActor let testMacroSpecs: [String: MacroSpec] = [
+    "RawRepresentableOptions": MacroSpec(type: RawRepresentableOptionsMacro.self),
 ]
+
+/// Asserts that the macro expands to the expected source, recording any failure as a Swift Testing issue.
+///
+/// `SwiftSyntaxMacrosTestSupport` reports failures through XCTest, which Swift Testing does not always treat as
+/// a test failure.
+@MainActor
+func assertMacroExpansion(
+    _ originalSource: String,
+    expandedSource: String,
+    diagnostics: [DiagnosticSpec] = [],
+    fileID: StaticString = #file,
+    filePath: StaticString = #filePath,
+    line: UInt = #line,
+    column: UInt = #column,
+) {
+    SwiftSyntaxMacrosGenericTestSupport.assertMacroExpansion(
+        originalSource,
+        expandedSource: expandedSource,
+        diagnostics: diagnostics,
+        macroSpecs: testMacroSpecs,
+        failureHandler: { failure in
+            Issue.record(
+                Comment(rawValue: failure.message),
+                sourceLocation: Testing.SourceLocation(
+                    fileID: failure.location.fileID,
+                    filePath: failure.location.filePath,
+                    line: failure.location.line,
+                    column: failure.location.column,
+                ),
+            )
+        },
+        fileID: fileID,
+        filePath: filePath,
+        line: line,
+        column: column,
+    )
+}
 #endif
 
 @MainActor
@@ -59,7 +94,6 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -97,7 +131,6 @@ struct RawRepresentableOptionsTests {
                     column: 1,
                 ),
             ],
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -142,7 +175,6 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -187,7 +219,6 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -236,7 +267,6 @@ struct RawRepresentableOptionsTests {
             extension Outer.Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -285,7 +315,6 @@ struct RawRepresentableOptionsTests {
             extension Outer.Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -330,7 +359,6 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
@@ -375,7 +403,6 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
-            macros: testMacros,
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
