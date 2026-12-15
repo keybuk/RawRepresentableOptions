@@ -182,7 +182,7 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
-    func `@RawRepresentableOptions synthesizes members have parent access`() throws {
+    func `@RawRepresentableOptions synthesized members have parent access`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(
             """
@@ -322,13 +322,13 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
-    func `@RawRepresentableOptions works when enum cases have associated values`() throws {
+    func `@RawRepresentableOptions works when enum cases have raw values`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(
             """
             @RawRepresentableOptions
             struct Test: CaseIterable {
-                private enum Options: String {
+                private enum Options: Int {
                     case frodo = 33
                     case bilbo = 111
                 }
@@ -336,7 +336,7 @@ struct RawRepresentableOptionsTests {
             """,
             expandedSource: """
             struct Test: CaseIterable {
-                private enum Options: String {
+                private enum Options: Int {
                     case frodo = 33
                     case bilbo = 111
                 }
@@ -347,7 +347,7 @@ struct RawRepresentableOptionsTests {
 
                 static let allCases: [Self] = [.frodo, .bilbo]
 
-                typealias RawValue = String
+                typealias RawValue = Int
 
                 var rawValue: RawValue
 
