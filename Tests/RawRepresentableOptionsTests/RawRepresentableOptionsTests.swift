@@ -195,6 +195,104 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
+    func `@RawRepresentableOptions synthesized members have extension access`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            public extension Outer {
+                @RawRepresentableOptions
+                struct Test: CaseIterable {
+                    private enum Options: String {
+                        case frodo
+                        case bilbo
+                    }
+                }
+            }
+            """,
+            expandedSource: """
+            public extension Outer {
+                struct Test: CaseIterable {
+                    private enum Options: String {
+                        case frodo
+                        case bilbo
+                    }
+
+                    public static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                    public static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                    public static let allCases: [Self] = [.frodo, .bilbo]
+
+                    public typealias RawValue = String
+
+                    public var rawValue: RawValue
+
+                    public init(rawValue: RawValue) {
+                        self.rawValue = rawValue
+                    }
+                }
+            }
+
+            extension Outer.Test: RawRepresentable {
+            }
+            """,
+            macros: testMacros,
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
+    func `@RawRepresentableOptions synthesized members prefer explicit access over extension`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            public extension Outer {
+                @RawRepresentableOptions
+                internal struct Test: CaseIterable {
+                    private enum Options: String {
+                        case frodo
+                        case bilbo
+                    }
+                }
+            }
+            """,
+            expandedSource: """
+            public extension Outer {
+                internal struct Test: CaseIterable {
+                    private enum Options: String {
+                        case frodo
+                        case bilbo
+                    }
+
+                    static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                    static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                    static let allCases: [Self] = [.frodo, .bilbo]
+
+                    typealias RawValue = String
+
+                    var rawValue: RawValue
+
+                    init(rawValue: RawValue) {
+                        self.rawValue = rawValue
+                    }
+                }
+            }
+
+            extension Outer.Test: RawRepresentable {
+            }
+            """,
+            macros: testMacros,
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
     func `@RawRepresentableOptions works when enum cases have associated values`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(
