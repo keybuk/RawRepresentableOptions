@@ -138,6 +138,130 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
+    func `@RawRepresentableOptions requires a member enum named Options`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test {
+                private enum Fellowship: String {
+                    case frodo
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test {
+                private enum Fellowship: String {
+                    case frodo
+                    case bilbo
+                }
+            }
+
+            extension Test: RawRepresentable {
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(
+                    message: "@RawRepresentableOptions requires a member enum named Options",
+                    line: 1,
+                    column: 1,
+                ),
+            ],
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
+    func `@RawRepresentableOptions requires the Options enum to declare a raw type`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test {
+                private enum Options {
+                    case frodo
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test {
+                private enum Options {
+                    case frodo
+                    case bilbo
+                }
+            }
+
+            extension Test: RawRepresentable {
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(
+                    message: "@RawRepresentableOptions requires the Options enum to declare a raw type",
+                    line: 3,
+                    column: 18,
+                ),
+            ],
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
+    func `@RawRepresentableOptions ignores other member enums`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test: Codable {
+                enum CodingKeys: String, CodingKey {
+                    case rawValue
+                }
+
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test: Codable {
+                enum CodingKeys: String, CodingKey {
+                    case rawValue
+                }
+
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+
+                static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                typealias RawValue = String
+
+                var rawValue: RawValue
+
+                init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+            }
+
+            extension Test: RawRepresentable {
+            }
+            """,
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
     func `@RawRepresentableOptions provides CaseIterable conformance`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(
