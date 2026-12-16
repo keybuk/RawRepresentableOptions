@@ -206,6 +206,57 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
+    func `@RawRepresentableOptions does not support conditional compilation in the Options enum`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test {
+                private enum Options: String {
+                    case frodo
+                    #if DEBUG
+                    case bilbo
+                    #endif
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test {
+                private enum Options: String {
+                    case frodo
+                    #if DEBUG
+                    case bilbo
+                    #endif
+                }
+
+                static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                typealias RawValue = String
+
+                var rawValue: RawValue
+
+                init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+            }
+
+            extension Test: RawRepresentable, Sendable {
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(
+                    message: "@RawRepresentableOptions does not support conditional compilation in the Options enum",
+                    line: 5,
+                    column: 9,
+                ),
+            ],
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
     func `@RawRepresentableOptions ignores other member enums`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(

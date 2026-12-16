@@ -41,6 +41,14 @@ extension RawRepresentableOptionsMacro: MemberMacro {
             return []
         }
 
+        // Conditionally compiled cases cannot be repeated in the synthesized members.
+        for ifConfigDecl in enumDecl.memberBlock.members.compactMap({ $0.decl.as(IfConfigDeclSyntax.self) }) {
+            context.diagnose(Diagnostic(
+                node: ifConfigDecl,
+                message: RawRepresentableOptionsDiagnostic.unsupportedConditionalCompilation,
+            ))
+        }
+
         // Extract the access modifier, inheriting that of an enclosing extension when not explicit.
         let access = declaration.modifiers.first(where: \.isAccessLevel)
             ?? context.lexicalContext.first?.as(ExtensionDeclSyntax.self)?.modifiers.first(where: \.isAccessLevel)
