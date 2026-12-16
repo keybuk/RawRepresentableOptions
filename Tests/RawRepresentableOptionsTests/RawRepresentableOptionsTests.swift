@@ -12,7 +12,7 @@ import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
 // Macro implementations build for the host, so the corresponding module is not available when cross-compiling.
-// Cross-compiled tests may still make use of the macro itself in end-to-end tests.
+// Cross-compiled tests still make use of the macro itself in the end-to-end tests.
 #if canImport(RawRepresentableOptionsMacros)
 import RawRepresentableOptionsMacros
 
@@ -57,13 +57,11 @@ func assertMacroExpansion(
         column: column,
     )
 }
-#endif
 
 @MainActor
 struct RawRepresentableOptionsTests {
-    @Test
-    func `@RawRepresentableOptions wraps Options enum`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions wraps Options enum")
+    func wrapsOptionsEnum() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -98,14 +96,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions can only be applied to a struct`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions can only be applied to a struct")
+    func canOnlyBeAppliedToAStruct() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -132,14 +126,10 @@ struct RawRepresentableOptionsTests {
                 ),
             ],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions requires a member enum named Options`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions requires a member enum named Options")
+    func requiresAMemberEnumNamedOptions() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -166,14 +156,10 @@ struct RawRepresentableOptionsTests {
                 ),
             ],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions requires the Options enum to declare a raw type`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions requires the Options enum to declare a raw type")
+    func requiresTheOptionsEnumToDeclareARawType() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -200,14 +186,10 @@ struct RawRepresentableOptionsTests {
                 ),
             ],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions does not support conditional compilation in the Options enum`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions does not support conditional compilation in the Options enum")
+    func doesNotSupportConditionalCompilationInTheOptionsEnum() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -251,14 +233,10 @@ struct RawRepresentableOptionsTests {
                 ),
             ],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions ignores other member enums`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions ignores other member enums")
+    func ignoresOtherMemberEnums() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -301,14 +279,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions works when struct already conforms to RawRepresentable`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions works when struct already conforms to RawRepresentable")
+    func worksWhenStructAlreadyConformsToRawRepresentable() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -341,14 +315,10 @@ struct RawRepresentableOptionsTests {
             """,
             conformances: [],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions works when struct already conforms to Sendable`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions works when struct already conforms to Sendable")
+    func worksWhenStructAlreadyConformsToSendable() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -384,14 +354,10 @@ struct RawRepresentableOptionsTests {
             """,
             conformances: ["RawRepresentable"],
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions provides CaseIterable conformance`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions provides CaseIterable conformance")
+    func providesCaseIterableConformance() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -428,14 +394,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions provides CaseIterable conformance when module qualified`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions provides CaseIterable conformance when module qualified")
+    func providesCaseIterableConformanceWhenModuleQualified() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -472,14 +434,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions synthesized members have parent access`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions synthesized members have parent access")
+    func synthesizedMembersHaveParentAccess() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -516,14 +474,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions synthesized members have extension access`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions synthesized members have extension access")
+    func synthesizedMembersHaveExtensionAccess() {
         assertMacroExpansion(
             """
             public extension Outer {
@@ -564,14 +518,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions synthesized members prefer explicit access over extension`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions synthesized members prefer explicit access over extension")
+    func synthesizedMembersPreferExplicitAccessOverExtension() {
         assertMacroExpansion(
             """
             public extension Outer {
@@ -612,14 +562,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions works when enum cases have raw values`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions works when enum cases have raw values")
+    func worksWhenEnumCasesHaveRawValues() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -656,14 +602,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions works when enum cases are backticked`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions works when enum cases are backticked")
+    func worksWhenEnumCasesAreBackticked() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -700,14 +642,10 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 
-    @Test
-    func `@RawRepresentableOptions repeats documentation and attributes of enum cases`() throws {
-        #if canImport(RawRepresentableOptionsMacros)
+    @Test("@RawRepresentableOptions repeats documentation and attributes of enum cases")
+    func repeatsDocumentationAndAttributesOfEnumCases() {
         assertMacroExpansion(
             """
             @RawRepresentableOptions
@@ -748,8 +686,6 @@ struct RawRepresentableOptionsTests {
             }
             """,
         )
-        #else
-        try Test.cancel("macros are only supported when running tests for the host platform")
-        #endif
     }
 }
+#endif
