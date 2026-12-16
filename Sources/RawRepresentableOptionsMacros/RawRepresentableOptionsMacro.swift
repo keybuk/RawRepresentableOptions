@@ -27,17 +27,13 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         }
 
         // Find the Options enum member.
-        guard let enumDecl = declaration.memberBlock
-            .members
-            .compactMap({ $0.decl.as(EnumDeclSyntax.self) })
-            .first(where: { $0.name.text == "Options" })
-        else {
+        guard let enumDecl = declaration.optionsEnumDecl else {
             context.diagnose(Diagnostic(node: node, message: RawRepresentableOptionsDiagnostic.requiresMemberEnum))
             return []
         }
 
         // Extract RawValue type.
-        guard let rawValueType = enumDecl.inheritanceClause?.inheritedTypes.first?.type else {
+        guard let rawValueType = enumDecl.rawValueType else {
             context.diagnose(Diagnostic(
                 node: enumDecl.name,
                 message: RawRepresentableOptionsDiagnostic.requiresEnumRawValueType,
@@ -179,17 +175,40 @@ extension RawRepresentableOptionsMacro: MemberMacro {
 extension RawRepresentableOptionsMacro: ExtensionMacro {
     public static func expansion(
         of _: AttributeSyntax,
-        attachedTo _: some DeclGroupSyntax,
+        attachedTo declaration: some DeclGroupSyntax,
         providingExtensionsOf type: some TypeSyntaxProtocol,
-        conformingTo _: [TypeSyntax],
+        conformingTo protocols: [TypeSyntax],
         in _: some MacroExpansionContext,
     ) throws -> [ExtensionDeclSyntax] {
-        // Add RawRepresentable conformance.
-        let rawRepresentableExtensionDecl = try ExtensionDeclSyntax("extension \(type.trimmed): RawRepresentable") {}
+        // Make sure that the members were synthesized, the member macro diagnoses when they were not.
+        guard declaration.is(StructDeclSyntax.self), declaration.optionsEnumDecl?.rawValueType != nil else {
+            return []
+        }
 
-        return [
-            rawRepresentableExtensionDecl,
+        // Add the conformances that the struct does not already have.
+        guard !protocols.isEmpty else { return [] }
+        let conformances = protocols.map(\.trimmedDescription).joined(separator: ", ")
+
+        return try [
+            ExtensionDeclSyntax("extension \(type.trimmed): \(raw: conformances)") {},
         ]
+    }
+}
+
+private extension DeclGroupSyntax {
+    /// The member enum named `Options`.
+    var optionsEnumDecl: EnumDeclSyntax? {
+        memberBlock
+            .members
+            .compactMap { $0.decl.as(EnumDeclSyntax.self) }
+            .first { $0.name.text == "Options" }
+    }
+}
+
+private extension EnumDeclSyntax {
+    /// The raw type of the enum, which Swift requires to be first in the inheritance clause.
+    var rawValueType: TypeSyntax? {
+        inheritanceClause?.inheritedTypes.first?.type
     }
 }
 
