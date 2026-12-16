@@ -38,6 +38,18 @@ struct EndToEndTests {
         #expect(!Hobbit.allCases.contains(hobbit))
     }
 
+    @Test("Option initializer returns the option for its raw value")
+    func optionInitializerReturnsTheOptionForItsRawValue() {
+        #expect(Hobbit(option: "frodo") == .frodo)
+        #expect(Hobbit(option: "merry") == .meriadoc)
+    }
+
+    @Test("Option initializer returns nil for a raw value that is not an option")
+    func optionInitializerReturnsNilForARawValueThatIsNotAnOption() {
+        #expect(Hobbit(option: "pippin") == nil)
+        #expect(Hobbit(option: "meriadoc") == nil)
+    }
+
     @Test("All cases are the options in order")
     func allCasesAreTheOptionsInOrder() {
         #expect(Hobbit.allCases == [.frodo, .bilbo, .meriadoc])

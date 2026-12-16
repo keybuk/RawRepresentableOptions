@@ -21,6 +21,7 @@ struct Hobbit: CaseIterable, Codable, Hashable {
 
 let merry = Hobbit.meriadoc             // rawValue is "merry"
 let pippin = Hobbit(rawValue: "pippin") // not a known option, still a valid value
+let nobody = Hobbit(option: "pippin")   // nil, since only known options are accepted
 ```
 
 The macro expands the struct to:
@@ -43,6 +44,13 @@ struct Hobbit: CaseIterable, Codable, Hashable {
     let rawValue: RawValue
 
     init(rawValue: RawValue) {
+        self.rawValue = rawValue
+    }
+
+    init?(option rawValue: RawValue) {
+        guard Options(rawValue: rawValue) != nil else {
+            return nil
+        }
         self.rawValue = rawValue
     }
 }
@@ -84,6 +92,8 @@ RawRepresentableOptions requires Swift 6.1 or later.
 - The synthesized members have the access of the struct, including that of an enclosing `extension`.
 - `allCases` is synthesized when the struct itself declares `CaseIterable`, and contains only the cases of
   `Options`. A conformance declared in a separate extension is not seen by the macro.
+- `init(option:)` is a failable initializer that only accepts the raw value of a case of `Options`, and returns
+  `nil` for any other.
 - Documentation comments and attributes such as `@available` on a case are repeated on its static property.
 - Conditional compilation (`#if`) is not supported inside `Options`.
 - Unlike an `enum`, the struct is not `Equatable` or `Hashable` unless declared, and a `switch` over it needs a
