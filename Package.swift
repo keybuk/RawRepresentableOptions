@@ -53,6 +53,7 @@ let package = Package(
         .testTarget(
             name: "RawRepresentableOptionsTests",
             dependencies: [
+                "RawRepresentableOptions",
                 "RawRepresentableOptionsMacros",
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
