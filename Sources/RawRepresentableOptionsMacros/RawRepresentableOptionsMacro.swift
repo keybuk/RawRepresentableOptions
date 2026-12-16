@@ -101,7 +101,7 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         // Synthesize the RawRepresentable requirements.
         decls += [
             "\(raw: access)typealias RawValue = \(rawValueType.trimmed)",
-            "\(raw: access)var rawValue: RawValue",
+            "\(raw: access)let rawValue: RawValue",
             """
             \(raw: access)init(rawValue: RawValue) {
                 self.rawValue = rawValue

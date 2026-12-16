@@ -87,7 +87,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -233,7 +233,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -290,7 +290,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -332,7 +332,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -372,7 +372,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -417,7 +417,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -461,7 +461,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -505,7 +505,7 @@ struct RawRepresentableOptionsTests {
 
                 public typealias RawValue = String
 
-                public var rawValue: RawValue
+                public let rawValue: RawValue
 
                 public init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -552,7 +552,7 @@ struct RawRepresentableOptionsTests {
 
                     public typealias RawValue = String
 
-                    public var rawValue: RawValue
+                    public let rawValue: RawValue
 
                     public init(rawValue: RawValue) {
                         self.rawValue = rawValue
@@ -600,7 +600,7 @@ struct RawRepresentableOptionsTests {
 
                     typealias RawValue = String
 
-                    var rawValue: RawValue
+                    let rawValue: RawValue
 
                     init(rawValue: RawValue) {
                         self.rawValue = rawValue
@@ -645,7 +645,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = Int
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -689,7 +689,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
@@ -737,7 +737,7 @@ struct RawRepresentableOptionsTests {
 
                 typealias RawValue = String
 
-                var rawValue: RawValue
+                let rawValue: RawValue
 
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
