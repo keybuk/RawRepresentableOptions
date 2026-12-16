@@ -11,6 +11,7 @@ enum RawRepresentableOptionsDiagnostic {
     case onlyApplicableToStruct
     case requiresMemberEnum
     case requiresEnumRawValueType
+    case unsupportedConditionalCompilation
 }
 
 extension RawRepresentableOptionsDiagnostic: DiagnosticMessage {
@@ -19,6 +20,8 @@ extension RawRepresentableOptionsDiagnostic: DiagnosticMessage {
         case .onlyApplicableToStruct: "@RawRepresentableOptions can only be applied to a struct"
         case .requiresMemberEnum: "@RawRepresentableOptions requires a member enum named Options"
         case .requiresEnumRawValueType: "@RawRepresentableOptions requires the Options enum to declare a raw type"
+        case .unsupportedConditionalCompilation:
+            "@RawRepresentableOptions does not support conditional compilation in the Options enum"
         }
     }
 
@@ -27,6 +30,7 @@ extension RawRepresentableOptionsDiagnostic: DiagnosticMessage {
         case .onlyApplicableToStruct: .error
         case .requiresMemberEnum: .error
         case .requiresEnumRawValueType: .error
+        case .unsupportedConditionalCompilation: .error
         }
     }
 
