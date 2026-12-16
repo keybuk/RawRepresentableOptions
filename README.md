@@ -75,6 +75,8 @@ Include `"RawRepresentableOptions"` as a dependency for your target:
 ]),
 ```
 
+RawRepresentableOptions requires Swift 6.1 or later.
+
 ## Usage
 
 - The macro can only be applied to a `struct`, which must have a member `enum` named `Options` that declares a

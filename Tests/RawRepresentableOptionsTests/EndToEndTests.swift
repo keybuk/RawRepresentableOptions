@@ -19,32 +19,32 @@ struct Hobbit: CaseIterable, Codable, Hashable {
 }
 
 struct EndToEndTests {
-    @Test
-    func `Options have the raw values of the enum cases`() {
+    @Test("Options have the raw values of the enum cases")
+    func optionsHaveTheRawValuesOfTheEnumCases() {
         #expect(Hobbit.frodo.rawValue == "frodo")
         #expect(Hobbit.bilbo.rawValue == "bilbo")
         #expect(Hobbit.meriadoc.rawValue == "merry")
     }
 
-    @Test
-    func `Raw value of an option equals the option`() {
+    @Test("Raw value of an option equals the option")
+    func rawValueOfAnOptionEqualsTheOption() {
         #expect(Hobbit(rawValue: "merry") == .meriadoc)
     }
 
-    @Test
-    func `Raw value that is not an option is preserved`() {
+    @Test("Raw value that is not an option is preserved")
+    func rawValueThatIsNotAnOptionIsPreserved() {
         let hobbit = Hobbit(rawValue: "pippin")
         #expect(hobbit.rawValue == "pippin")
         #expect(!Hobbit.allCases.contains(hobbit))
     }
 
-    @Test
-    func `All cases are the options in order`() {
+    @Test("All cases are the options in order")
+    func allCasesAreTheOptionsInOrder() {
         #expect(Hobbit.allCases == [.frodo, .bilbo, .meriadoc])
     }
 
-    @Test
-    func `Codable as the raw value`() throws {
+    @Test("Codable as the raw value")
+    func codableAsTheRawValue() throws {
         let json = #"["frodo","merry","pippin"]"#
         let hobbits = try JSONDecoder().decode([Hobbit].self, from: Data(json.utf8))
         #expect(hobbits == [.frodo, .meriadoc, Hobbit(rawValue: "pippin")])
