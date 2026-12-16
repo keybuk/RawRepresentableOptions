@@ -50,53 +50,25 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         }
 
         // Extract the access modifier, inheriting that of an enclosing extension when not explicit.
-        let access = declaration.modifiers.first(where: \.isAccessLevel)
+        let accessModifier = declaration.modifiers.first(where: \.isAccessLevel)
             ?? context.lexicalContext.first?.as(ExtensionDeclSyntax.self)?.modifiers.first(where: \.isAccessLevel)
 
         // Only greater-than-internal access has to be repeated on the synthesized members.
-        let accessModifiers = [access]
-            .compactMap(\.self)
-            .filter(\.isGreaterThanInternal)
-            .map(\.trimmed)
+        let access = accessModifier.flatMap { $0.isGreaterThanInternal ? "\($0.name.text) " : nil } ?? ""
 
         // Extract all the enum elements.
-        let enumCaseDecls = enumDecl.memberBlock
+        let enumCaseElements = enumDecl.memberBlock
             .members
             .compactMap { $0.decl.as(EnumCaseDeclSyntax.self) }
             .flatMap(\.elements)
 
-        // Synthesize a static variable declaration for each enum element.
-        var decls: [DeclSyntax] = enumCaseDecls
-            .map { enumCaseDecl in
-                VariableDeclSyntax(
-                    modifiers: DeclModifierListSyntax(accessModifiers + [DeclModifierSyntax(name: .keyword(.static))]),
-                    bindingSpecifier: .keyword(.let),
-                ) {
-                    PatternBindingListSyntax {
-                        PatternBindingSyntax(
-                            pattern: IdentifierPatternSyntax(identifier: enumCaseDecl.name.trimmed),
-                            typeAnnotation: TypeAnnotationSyntax(type: IdentifierTypeSyntax(name: .identifier("Self"))),
-                            initializer: InitializerClauseSyntax(
-                                value: FunctionCallExprSyntax(
-                                    calledExpression: DeclReferenceExprSyntax(baseName: .keyword(.Self)),
-                                    leftParen: .leftParenToken(),
-                                    rightParen: .rightParenToken(),
-                                ) {
-                                    LabeledExprListSyntax {
-                                        LabeledExprSyntax(
-                                            label: "rawValue",
-                                            expression: ExprSyntax(
-                                                "\(enumDecl.name.trimmed).\(enumCaseDecl.name.trimmed).rawValue",
-                                            ),
-                                        )
-                                    }
-                                },
-                            ),
-                        )
-                    }
-                }
-            }
-            .map(DeclSyntax.init)
+        // Synthesize a static constant for each enum element.
+        var decls = enumCaseElements.map { element -> DeclSyntax in
+            let name = element.name.trimmed
+            return """
+            \(raw: access)static let \(name): Self = Self(rawValue: \(enumDecl.name.trimmed).\(name).rawValue)
+            """
+        }
 
         // Synthesize allCases if requested and not already provided.
         let isCaseIterable = declaration.inheritanceClause?
@@ -104,77 +76,28 @@ extension RawRepresentableOptionsMacro: MemberMacro {
             .contains { ["CaseIterable", "Swift.CaseIterable"].contains($0.type.trimmedDescription) } ?? false
         let hasAllCases = declaration.memberBlock
             .members
-            .contains { memberBlockItem in
-                if let variableDecl = memberBlockItem.decl.as(VariableDeclSyntax.self),
-                   variableDecl.modifiers.contains(where: { $0.name.tokenKind == .keyword(.static) }),
-                   variableDecl.bindings.contains(where: {
-                       $0.pattern.as(IdentifierPatternSyntax.self)?.identifier.trimmedDescription == "allCases"
-                   })
-                {
-                    true
-                } else {
-                    false
-                }
-            }
+            .compactMap { $0.decl.as(VariableDeclSyntax.self) }
+            .filter { variableDecl in variableDecl.modifiers.contains { $0.name.tokenKind == .keyword(.static) } }
+            .flatMap(\.bindings)
+            .contains { $0.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == "allCases" }
 
         if isCaseIterable, !hasAllCases {
-            let allCasesPropertyDecl = VariableDeclSyntax(
-                modifiers: DeclModifierListSyntax(accessModifiers + [DeclModifierSyntax(name: .keyword(.static))]),
-                bindingSpecifier: .keyword(.let),
-            ) {
-                PatternBindingListSyntax {
-                    PatternBindingSyntax(
-                        pattern: IdentifierPatternSyntax(identifier: .identifier("allCases")),
-                        typeAnnotation: TypeAnnotationSyntax(
-                            type: ArrayTypeSyntax(element: IdentifierTypeSyntax(name: .identifier("Self"))),
-                        ),
-                        initializer: InitializerClauseSyntax(value: ArrayExprSyntax(expressions: enumCaseDecls
-                                .map { enumCaseDecl in
-                                    ExprSyntax(".\(enumCaseDecl.name.trimmed)")
-                                })),
-                    )
-                }
+            let allCases = enumCaseElements
+                .map { ".\($0.name.trimmed)" }
+                .joined(separator: ", ")
+            decls.append("\(raw: access)static let allCases: [Self] = [\(raw: allCases)]")
+        }
+
+        // Synthesize the RawRepresentable requirements.
+        decls += [
+            "\(raw: access)typealias RawValue = \(rawValueType.trimmed)",
+            "\(raw: access)var rawValue: RawValue",
+            """
+            \(raw: access)init(rawValue: RawValue) {
+                self.rawValue = rawValue
             }
-            decls.append(DeclSyntax(allCasesPropertyDecl))
-        }
-
-        // RawValue typealias.
-        let rawValueTypeAliasDecl = TypeAliasDeclSyntax(
-            modifiers: DeclModifierListSyntax(accessModifiers),
-            name: .identifier("RawValue"),
-            initializer: TypeInitializerClauseSyntax(value: rawValueType),
-        )
-        decls.append(DeclSyntax(rawValueTypeAliasDecl))
-
-        // rawValue property.
-        let rawValuePropertyDecl = VariableDeclSyntax(
-            modifiers: DeclModifierListSyntax(accessModifiers),
-            bindingSpecifier: .keyword(.var),
-        ) {
-            PatternBindingListSyntax {
-                PatternBindingSyntax(
-                    pattern: IdentifierPatternSyntax(identifier: .identifier("rawValue")),
-                    typeAnnotation: TypeAnnotationSyntax(type: IdentifierTypeSyntax(name: .identifier("RawValue"))),
-                )
-            }
-        }
-        decls.append(DeclSyntax(rawValuePropertyDecl))
-
-        // RawRepresentable initalizer.
-        let rawRepresentableInitDecl = InitializerDeclSyntax(
-            modifiers: DeclModifierListSyntax(accessModifiers),
-            signature: FunctionSignatureSyntax(parameterClause: FunctionParameterClauseSyntax(
-                parameters: FunctionParameterListSyntax {
-                    FunctionParameterSyntax(
-                        firstName: .identifier("rawValue"),
-                        type: IdentifierTypeSyntax(name: .identifier("RawValue")),
-                    )
-                },
-            )),
-        ) {
-            "self.rawValue = rawValue"
-        }
-        decls.append(DeclSyntax(rawRepresentableInitDecl))
+            """,
+        ]
 
         return decls
     }
@@ -224,7 +147,7 @@ private extension DeclModifierSyntax {
     /// Whether the modifier is an access level.
     var isAccessLevel: Bool {
         switch name.tokenKind {
-        case .keyword(.open), .keyword(.public), .keyword(.package): true
+        case .keyword(.public), .keyword(.package): true
         case .keyword(.internal), .keyword(.fileprivate), .keyword(.private): true
         default: false
         }
@@ -233,7 +156,7 @@ private extension DeclModifierSyntax {
     /// Whether the modifier is an access level greater than the default.
     var isGreaterThanInternal: Bool {
         switch name.tokenKind {
-        case .keyword(.open), .keyword(.public), .keyword(.package): true
+        case .keyword(.public), .keyword(.package): true
         default: false
         }
     }
