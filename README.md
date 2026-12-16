@@ -64,7 +64,7 @@ To use the `RawRepresentableOptions` library in a SwiftPM project,
 add the following line to the dependencies in your `Package.swift` file:
 
 ```swift
-.package(url: "https://github.com/keybuk/RawRepresentableOptions", from: "0.1.0"),
+.package(url: "https://github.com/keybuk/RawRepresentableOptions", from: "0.2.0"),
 ```
 
 Include `"RawRepresentableOptions"` as a dependency for your target:
