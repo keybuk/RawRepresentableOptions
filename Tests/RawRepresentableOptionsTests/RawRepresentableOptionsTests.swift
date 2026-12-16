@@ -5,6 +5,8 @@
 //  Created by Scott James Remnant on 10/7/26.
 //
 
+import SwiftSyntax
+import SwiftSyntaxBuilder
 import SwiftSyntaxMacroExpansion
 import SwiftSyntaxMacrosGenericTestSupport
 import Testing
@@ -14,19 +16,18 @@ import Testing
 #if canImport(RawRepresentableOptionsMacros)
 import RawRepresentableOptionsMacros
 
-@MainActor let testMacroSpecs: [String: MacroSpec] = [
-    "RawRepresentableOptions": MacroSpec(type: RawRepresentableOptionsMacro.self),
-]
-
 /// Asserts that the macro expands to the expected source, recording any failure as a Swift Testing issue.
 ///
 /// `SwiftSyntaxMacrosTestSupport` reports failures through XCTest, which Swift Testing does not always treat as
 /// a test failure.
-@MainActor
+///
+/// `conformances` are the protocols that the struct does not already conform to, which the compiler works out
+/// when expanding the macro.
 func assertMacroExpansion(
     _ originalSource: String,
     expandedSource: String,
     diagnostics: [DiagnosticSpec] = [],
+    conformances: [TypeSyntax] = ["RawRepresentable"],
     fileID: StaticString = #file,
     filePath: StaticString = #filePath,
     line: UInt = #line,
@@ -36,7 +37,9 @@ func assertMacroExpansion(
         originalSource,
         expandedSource: expandedSource,
         diagnostics: diagnostics,
-        macroSpecs: testMacroSpecs,
+        macroSpecs: [
+            "RawRepresentableOptions": MacroSpec(type: RawRepresentableOptionsMacro.self, conformances: conformances),
+        ],
         failureHandler: { failure in
             Issue.record(
                 Comment(rawValue: failure.message),
@@ -120,9 +123,6 @@ struct RawRepresentableOptionsTests {
                     case bilbo
                 }
             }
-
-            extension Test: RawRepresentable {
-            }
             """,
             diagnostics: [
                 DiagnosticSpec(
@@ -157,9 +157,6 @@ struct RawRepresentableOptionsTests {
                     case bilbo
                 }
             }
-
-            extension Test: RawRepresentable {
-            }
             """,
             diagnostics: [
                 DiagnosticSpec(
@@ -193,9 +190,6 @@ struct RawRepresentableOptionsTests {
                     case frodo
                     case bilbo
                 }
-            }
-
-            extension Test: RawRepresentable {
             }
             """,
             diagnostics: [
@@ -255,6 +249,46 @@ struct RawRepresentableOptionsTests {
             extension Test: RawRepresentable {
             }
             """,
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
+    func `@RawRepresentableOptions works when struct already conforms to RawRepresentable`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test: RawRepresentable {
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test: RawRepresentable {
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+
+                static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                typealias RawValue = String
+
+                var rawValue: RawValue
+
+                init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+            }
+            """,
+            conformances: [],
         )
         #else
         try Test.cancel("macros are only supported when running tests for the host platform")
