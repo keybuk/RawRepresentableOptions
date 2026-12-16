@@ -10,7 +10,7 @@
 import RawRepresentableOptions
 
 @RawRepresentableOptions
-public struct Test: Sendable, CaseIterable {
+public struct Test: CaseIterable {
     private enum Options: String {
         case frodo
         case bilbo
@@ -21,7 +21,7 @@ public struct Test: Sendable, CaseIterable {
 
 public extension Test {
     @RawRepresentableOptions
-    struct Home: Sendable {
+    struct Home {
         private enum Options: String {
             case bagEnd
         }
