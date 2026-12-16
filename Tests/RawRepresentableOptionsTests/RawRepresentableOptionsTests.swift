@@ -27,7 +27,7 @@ func assertMacroExpansion(
     _ originalSource: String,
     expandedSource: String,
     diagnostics: [DiagnosticSpec] = [],
-    conformances: [TypeSyntax] = ["RawRepresentable"],
+    conformances: [TypeSyntax] = ["RawRepresentable", "Sendable"],
     fileID: StaticString = #file,
     filePath: StaticString = #filePath,
     line: UInt = #line,
@@ -94,7 +94,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -246,7 +246,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -296,6 +296,49 @@ struct RawRepresentableOptionsTests {
     }
 
     @Test
+    func `@RawRepresentableOptions works when struct already conforms to Sendable`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test: Sendable {
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test: Sendable {
+                private enum Options: String {
+                    case frodo
+                    case bilbo
+                }
+
+                static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                typealias RawValue = String
+
+                var rawValue: RawValue
+
+                init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+            }
+
+            extension Test: RawRepresentable {
+            }
+            """,
+            conformances: ["RawRepresentable"],
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
+
+    @Test
     func `@RawRepresentableOptions provides CaseIterable conformance`() throws {
         #if canImport(RawRepresentableOptionsMacros)
         assertMacroExpansion(
@@ -330,7 +373,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -374,7 +417,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -422,7 +465,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Outer.Test: RawRepresentable {
+            extension Outer.Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -470,7 +513,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Outer.Test: RawRepresentable {
+            extension Outer.Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -514,7 +557,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
@@ -558,7 +601,7 @@ struct RawRepresentableOptionsTests {
                 }
             }
 
-            extension Test: RawRepresentable {
+            extension Test: RawRepresentable, Sendable {
             }
             """,
         )
