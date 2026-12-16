@@ -704,4 +704,52 @@ struct RawRepresentableOptionsTests {
         try Test.cancel("macros are only supported when running tests for the host platform")
         #endif
     }
+
+    @Test
+    func `@RawRepresentableOptions repeats documentation and attributes of enum cases`() throws {
+        #if canImport(RawRepresentableOptionsMacros)
+        assertMacroExpansion(
+            """
+            @RawRepresentableOptions
+            struct Test {
+                private enum Options: String {
+                    /// The ring bearer.
+                    case frodo
+                    @available(*, deprecated)
+                    case bilbo
+                }
+            }
+            """,
+            expandedSource: """
+            struct Test {
+                private enum Options: String {
+                    /// The ring bearer.
+                    case frodo
+                    @available(*, deprecated)
+                    case bilbo
+                }
+
+                /// The ring bearer.
+                static let frodo: Self = Self(rawValue: Options.frodo.rawValue)
+
+                @available(*, deprecated)
+                static let bilbo: Self = Self(rawValue: Options.bilbo.rawValue)
+
+                typealias RawValue = String
+
+                var rawValue: RawValue
+
+                init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+            }
+
+            extension Test: RawRepresentable, Sendable {
+            }
+            """,
+        )
+        #else
+        try Test.cancel("macros are only supported when running tests for the host platform")
+        #endif
+    }
 }
