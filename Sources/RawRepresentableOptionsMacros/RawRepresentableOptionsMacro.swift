@@ -101,7 +101,7 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         // Synthesize allCases if requested and not already provided.
         let isCaseIterable = declaration.inheritanceClause?
             .inheritedTypes
-            .contains { $0.type.trimmedDescription == "CaseIterable" } ?? false
+            .contains { ["CaseIterable", "Swift.CaseIterable"].contains($0.type.trimmedDescription) } ?? false
         let hasAllCases = declaration.memberBlock
             .members
             .contains { memberBlockItem in
