@@ -57,17 +57,27 @@ extension RawRepresentableOptionsMacro: MemberMacro {
         let access = accessModifier.flatMap { $0.isGreaterThanInternal ? "\($0.name.text) " : nil } ?? ""
 
         // Extract all the enum elements.
-        let enumCaseElements = enumDecl.memberBlock
+        let enumCaseDecls = enumDecl.memberBlock
             .members
             .compactMap { $0.decl.as(EnumCaseDeclSyntax.self) }
-            .flatMap(\.elements)
+        let enumCaseElements = enumCaseDecls.flatMap(\.elements)
 
-        // Synthesize a static constant for each enum element.
-        var decls = enumCaseElements.map { element -> DeclSyntax in
-            let name = element.name.trimmed
-            return """
-            \(raw: access)static let \(name): Self = Self(rawValue: \(enumDecl.name.trimmed).\(name).rawValue)
-            """
+        // Synthesize a static constant for each enum element, with the documentation and attributes of its case.
+        let options = enumDecl.name.trimmed
+        var decls = enumCaseDecls.flatMap { enumCaseDecl in
+            let documentation = enumCaseDecl.leadingTrivia
+                .pieces
+                .filter(\.isDocumentation)
+                .map { Trivia(pieces: [$0, .newlines(1)]).description }
+            let attributes = enumCaseDecl.attributes.map { "\($0.trimmedDescription)\n" }
+            let prefix = (documentation + attributes).joined()
+
+            return enumCaseDecl.elements.map { element -> DeclSyntax in
+                let name = element.name.trimmed
+                return """
+                \(raw: prefix)\(raw: access)static let \(name): Self = Self(rawValue: \(options).\(name).rawValue)
+                """
+            }
         }
 
         // Synthesize allCases if requested and not already provided.
@@ -157,6 +167,16 @@ private extension DeclModifierSyntax {
     var isGreaterThanInternal: Bool {
         switch name.tokenKind {
         case .keyword(.public), .keyword(.package): true
+        default: false
+        }
+    }
+}
+
+private extension TriviaPiece {
+    /// Whether the piece is a documentation comment.
+    var isDocumentation: Bool {
+        switch self {
+        case .docLineComment, .docBlockComment: true
         default: false
         }
     }
