@@ -109,6 +109,18 @@ extension RawRepresentableOptionsMacro: MemberMacro {
             """,
         ]
 
+        // Synthesize the failable initializer that only accepts the raw values of the enum elements.
+        decls.append(
+            """
+            \(raw: access)init?(option rawValue: RawValue) {
+                guard \(options)(rawValue: rawValue) != nil else {
+                    return nil
+                }
+                self.rawValue = rawValue
+            }
+            """,
+        )
+
         return decls
     }
 }

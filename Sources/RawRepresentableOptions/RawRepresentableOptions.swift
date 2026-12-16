@@ -24,6 +24,13 @@
 /// let pippin = Hobbit(rawValue: "pippin")
 /// ```
 ///
+/// The failable `init(option:)` only accepts the raw value of an enum case, and returns `nil` for any other:
+///
+/// ```swift
+/// let frodo = Hobbit(option: "frodo")
+/// let nobody = Hobbit(option: "pippin")
+/// ```
+///
 /// `allCases` is provided when the struct declares conformance to `CaseIterable`, and contains only the cases of
 /// the enum. Documentation comments and attributes of each enum case are repeated on its static property.
 @attached(extension, conformances: RawRepresentable, Sendable)

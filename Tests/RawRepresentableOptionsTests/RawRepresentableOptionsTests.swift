@@ -90,6 +90,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -220,6 +227,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -273,6 +287,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -311,6 +332,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
             """,
             conformances: [],
@@ -345,6 +373,13 @@ struct RawRepresentableOptionsTests {
                 let rawValue: RawValue
 
                 init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
                     self.rawValue = rawValue
                 }
             }
@@ -388,6 +423,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -428,6 +470,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -466,6 +515,13 @@ struct RawRepresentableOptionsTests {
                 public let rawValue: RawValue
 
                 public init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+
+                public init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
                     self.rawValue = rawValue
                 }
             }
@@ -509,6 +565,13 @@ struct RawRepresentableOptionsTests {
                     public let rawValue: RawValue
 
                     public init(rawValue: RawValue) {
+                        self.rawValue = rawValue
+                    }
+
+                    public init?(option rawValue: RawValue) {
+                        guard Options(rawValue: rawValue) != nil else {
+                            return nil
+                        }
                         self.rawValue = rawValue
                     }
                 }
@@ -555,6 +618,13 @@ struct RawRepresentableOptionsTests {
                     init(rawValue: RawValue) {
                         self.rawValue = rawValue
                     }
+
+                    init?(option rawValue: RawValue) {
+                        guard Options(rawValue: rawValue) != nil else {
+                            return nil
+                        }
+                        self.rawValue = rawValue
+                    }
                 }
             }
 
@@ -596,6 +666,13 @@ struct RawRepresentableOptionsTests {
                 init(rawValue: RawValue) {
                     self.rawValue = rawValue
                 }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
+                    self.rawValue = rawValue
+                }
             }
 
             extension Test: RawRepresentable, Sendable {
@@ -634,6 +711,13 @@ struct RawRepresentableOptionsTests {
                 let rawValue: RawValue
 
                 init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
                     self.rawValue = rawValue
                 }
             }
@@ -678,6 +762,13 @@ struct RawRepresentableOptionsTests {
                 let rawValue: RawValue
 
                 init(rawValue: RawValue) {
+                    self.rawValue = rawValue
+                }
+
+                init?(option rawValue: RawValue) {
+                    guard Options(rawValue: rawValue) != nil else {
+                        return nil
+                    }
                     self.rawValue = rawValue
                 }
             }
