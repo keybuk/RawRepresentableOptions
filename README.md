@@ -58,6 +58,28 @@ struct Hobbit: CaseIterable, Codable, Hashable {
 extension Hobbit: RawRepresentable, Sendable {}
 ```
 
+## Documenting Options
+
+Documentation tools such as DocC do not see the static properties that the macro synthesizes from the enum.
+To have each option documented, write the options as static properties with no value in place of the enum:
+
+```swift
+@RawRepresentableOptions
+struct Hobbit: CaseIterable, Codable, Hashable {
+    /// The Ring-bearer.
+    static var frodo: Self
+
+    /// The finder of the Ring.
+    static var bilbo: Self
+
+    /// Better known as Merry.
+    @Option("merry") static var meriadoc: Self
+}
+```
+
+The raw value of each option is the name of its property, unless given with `@Option`. The macro provides the
+getter of each property, along with the same other members as for the enum.
+
 ## Adding RawRepresentableOptions as a Dependency
 
 ### Xcode
@@ -96,5 +118,7 @@ RawRepresentableOptions requires Swift 6.1 or later.
   `nil` for any other.
 - Documentation comments and attributes such as `@available` on a case are repeated on its static property.
 - Conditional compilation (`#if`) is not supported inside `Options`.
+- When the options are written as static properties, the raw type is `String` unless the struct declares a
+  `RawValue` type alias, and each static `var` with no initial value or accessors is an option.
 - Unlike an `enum`, the struct is not `Equatable` or `Hashable` unless declared, and a `switch` over it needs a
   `default` case.

@@ -38,6 +38,7 @@ func assertMacroExpansion(
         expandedSource: expandedSource,
         diagnostics: diagnostics,
         macroSpecs: [
+            "Option": MacroSpec(type: OptionMacro.self),
             "RawRepresentableOptions": MacroSpec(type: RawRepresentableOptionsMacro.self, conformances: conformances),
         ],
         failureHandler: { failure in
