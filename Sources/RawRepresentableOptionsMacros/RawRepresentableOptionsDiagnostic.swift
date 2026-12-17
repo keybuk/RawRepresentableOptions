@@ -8,6 +8,7 @@
 import SwiftDiagnostics
 
 enum RawRepresentableOptionsDiagnostic {
+    case onlyApplicableToStaticProperty
     case onlyApplicableToStruct
     case requiresEnumRawValueType
     case requiresMemberEnum
@@ -17,6 +18,8 @@ enum RawRepresentableOptionsDiagnostic {
 extension RawRepresentableOptionsDiagnostic: DiagnosticMessage {
     var message: String {
         switch self {
+        case .onlyApplicableToStaticProperty:
+            "@Option can only be applied to a static var with no initial value or accessors"
         case .onlyApplicableToStruct: "@RawRepresentableOptions can only be applied to a struct"
         case .requiresEnumRawValueType: "@RawRepresentableOptions requires the Options enum to declare a raw type"
         case .requiresMemberEnum: "@RawRepresentableOptions requires a member enum named Options"
